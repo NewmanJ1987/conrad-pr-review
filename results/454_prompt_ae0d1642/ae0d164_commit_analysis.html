@@ -1,0 +1,485 @@
+<title>Commit Analysis: ae0d164</title>
+<style>
+  :root {
+    --bg:           #0f1117;
+    --surface:      #181c28;
+    --surface-hi:   #1e2335;
+    --border:       #262d45;
+    --border-sub:   #1c2138;
+    --text:         #d8dff2;
+    --text-muted:   #7a84a0;
+    --text-dim:     #44506a;
+    --accent:       #7ba4e8;
+    --accent-bg:    rgba(123,164,232,0.10);
+    --warn:         #c97a3a;
+    --warn-bg:      rgba(201,122,58,0.10);
+    --code-bg:      #131720;
+    --code-text:    #9ec6f0;
+    --r:            5px;
+    --serif:        Georgia,'Times New Roman',serif;
+    --sans:         'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:         'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace;
+  }
+
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    padding: 52px 24px 96px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ─────────────────────────────── */
+  .doc-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 36px;
+    margin-bottom: 52px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow-badge {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid rgba(123,164,232,0.25);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: normal;
+    line-height: 1.2;
+    text-wrap: balance;
+    color: #e6ecff;
+    margin-bottom: 14px;
+  }
+
+  .diff-scope {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Section layout ─────────────────────── */
+  .section {
+    margin-bottom: 56px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: normal;
+    color: #dde4fa;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin: 24px 0 10px;
+  }
+
+  h3:first-child { margin-top: 0; }
+
+  p {
+    margin-bottom: 13px;
+    color: var(--text);
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  em { font-style: italic; color: var(--text-muted); }
+
+  strong {
+    color: #e8ecff;
+    font-weight: 600;
+  }
+
+  /* ── Inline code ────────────────────────── */
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    color: var(--code-text);
+    background: rgba(123,164,232,0.09);
+    border: 1px solid rgba(123,164,232,0.15);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+
+  /* ── Code blocks ────────────────────────── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border-sub);
+    border-left: 2px solid var(--accent);
+    border-radius: var(--r);
+    padding: 18px 22px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--code-text);
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* ── Step timeline (section 02) ─────────── */
+  .steps {
+    border-left: 1px solid var(--border);
+    padding-left: 28px;
+    margin-left: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    position: relative;
+    padding-bottom: 32px;
+  }
+
+  .step:last-child { padding-bottom: 0; }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .step-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .file-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid rgba(123,164,232,0.2);
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-weight: normal;
+  }
+
+  /* ── Decision cards (section 03) ────────── */
+  .decisions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .decision {
+    background: var(--surface);
+    border: 1px solid var(--border-sub);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+
+  .decision p { margin: 0; }
+
+  /* ── File walkthrough (section 04) ─────── */
+  .file-block {
+    margin-bottom: 32px;
+  }
+
+  .file-block:last-child { margin-bottom: 0; }
+
+  .file-tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid rgba(123,164,232,0.2);
+    border-bottom: none;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 4px 4px 0 0;
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .file-block pre {
+    border-top-left-radius: 0;
+    margin-top: 0;
+  }
+
+  .file-note {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    margin-top: 10px;
+  }
+
+  /* ── Observations (section 05) ──────────── */
+  .observations {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .obs {
+    background: var(--surface);
+    border: 1px solid var(--border-sub);
+    border-left: 2px solid var(--warn);
+    border-radius: var(--r);
+    padding: 14px 18px 14px 20px;
+  }
+
+  .obs-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--warn);
+    margin-bottom: 7px;
+  }
+
+  .obs p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .obs p code {
+    font-size: 0.88em;
+  }
+</style>
+
+<div class="container">
+
+  <header class="doc-header">
+    <div class="eyebrow">
+      PR Analysis
+      <span class="eyebrow-badge">ae0d164</span>
+    </div>
+    <h1>Add option to disable update notifications</h1>
+    <div class="diff-scope">Diff scope: a1adad1 → ae0d16422fd768431ed3f4aa22fe58c326663398</div>
+  </header>
+
+  <!-- 01 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="sec-num">01</span>
+      <h2>Summary of Intent</h2>
+    </div>
+    <p>The commit adds a user-configurable option to suppress OS-level update notifications while preserving the automatic update mechanism. Previously, <code>electron-updater</code>'s convenience method <code>checkForUpdatesAndNotify()</code> handled both checking and notifying atomically with no way to opt out of the notification half. This commit breaks that coupling.</p>
+  </section>
+
+  <!-- 02 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="sec-num">02</span>
+      <h2>Chain of Thought &amp; Logical Sequence</h2>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <span class="step-label">Step 1</span>
+        <div class="step-title">Establish the config key <span class="file-chip">config.ts</span></div>
+        <p>The developer starts at the schema layer. Before any behavior can be gated on a preference, that preference needs to exist in the type system and the store. Adding <code>"updates.showNotifications": boolean</code> to the <code>Config</code> type makes all downstream reads type-safe. Setting the default to <code>true</code> is the backward-compatibility decision — existing users get no change in behavior on upgrade.</p>
+      </div>
+
+      <div class="step">
+        <span class="step-label">Step 2</span>
+        <div class="step-title">Expose it in the UI <span class="file-chip">menu.ts</span></div>
+        <p>With the key defined, the developer wires it to a checkbox menu item in the existing Updates submenu. The checkbox reads its state from config on render and writes back on click. No local state needed — the config store is the source of truth.</p>
+      </div>
+
+      <div class="step">
+        <span class="step-label">Step 3</span>
+        <div class="step-title">Implement conditional notification logic <span class="file-chip">updater.ts</span></div>
+        <p>This is the core behavioral change. Rather than keep using <code>checkForUpdatesAndNotify()</code> — which bundles checking and notifying inseparably — the developer switches all three call sites to <code>checkForUpdates()</code> and manually reimplements the notification side via <code>autoUpdater</code> event listeners. The <code>setupEventHandlers()</code> method registers listeners for <code>update-available</code> and <code>update-downloaded</code> only when <code>showNotifications</code> is <code>true</code>, calling <code>createNotification()</code> with appropriate messages in each case.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="sec-num">03</span>
+      <h2>Key Design Decisions</h2>
+    </div>
+    <div class="decisions">
+
+      <div class="decision">
+        <p><strong>Why replace <code>checkForUpdatesAndNotify()</code> entirely?</strong> Because it offers no hook to suppress its notification. The only way to get the checking behavior without the notification is to use <code>checkForUpdates()</code> and handle notifications yourself.</p>
+      </div>
+
+      <div class="decision">
+        <p><strong>Why <code>setupEventHandlers()</code> as a separate method?</strong> It groups the event-listener registration logic cleanly away from <code>init()</code>, keeping initialization readable. The method is called once at startup before the first check.</p>
+      </div>
+
+      <div class="decision">
+        <p><strong>Why default to <code>true</code>?</strong> An opt-out model (default on, user can turn off) avoids silently breaking the experience for existing users on upgrade. A default of <code>false</code> would be a breaking change.</p>
+      </div>
+
+      <div class="decision">
+        <p><strong>Why import <code>createNotification</code> instead of using the native <code>Notification</code> API directly?</strong> The app has its own notification abstraction (<code>@/notifications</code>) that handles cross-platform concerns and consistent styling. Using the project's own utility is the right call.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="sec-num">04</span>
+      <h2>Detailed Code Walkthrough</h2>
+    </div>
+
+    <div class="file-block">
+      <div class="file-tab">config.ts</div>
+      <pre><code>"updates.showNotifications": boolean;  // type
+"updates.showNotifications": true,     // default</code></pre>
+      <p class="file-note">Two lines, fully additive. Placed adjacent to <code>"updates.autoCheck"</code> — logical grouping of update-related settings.</p>
+    </div>
+
+    <div class="file-block">
+      <div class="file-tab">menu.ts</div>
+      <pre><code>{
+    label: "Show Update Notifications",
+    type: "checkbox",
+    checked: config.get("updates.showNotifications"),
+    click: ({ checked }: { checked: boolean }) => {
+        config.set("updates.showNotifications", checked);
+    },
+},</code></pre>
+      <p class="file-note">Standard Electron checkbox menu item pattern. <code>checked</code> is read at menu render time; <code>click</code> receives the new boolean directly from Electron so there's no need to invert or read the old value.</p>
+    </div>
+
+    <div class="file-block">
+      <div class="file-tab">updater.ts — new import</div>
+      <pre><code>import { createNotification } from "@/notifications";</code></pre>
+      <p class="file-note">Needed because notifications are now fired manually rather than by <code>electron-updater</code> internally.</p>
+    </div>
+
+    <div class="file-block">
+      <div class="file-tab">updater.ts — init()</div>
+      <pre><code>this.setupEventHandlers();
+autoUpdater.checkForUpdates();</code></pre>
+      <p class="file-note">Handlers are registered <em>before</em> the first check fires, so no events are missed.</p>
+    </div>
+
+    <div class="file-block">
+      <div class="file-tab">updater.ts — setupEventHandlers()</div>
+      <pre><code>private setupEventHandlers() {
+    const showNotifications = config.get("updates.showNotifications");
+    if (!showNotifications) { return; }
+
+    autoUpdater.on("update-available", () => {
+        createNotification({ title: "Update Available", body: "..." });
+    });
+    autoUpdater.on("update-downloaded", () => {
+        createNotification({ title: "Update Ready", body: "..." });
+    });
+}</code></pre>
+      <p class="file-note">Early-return guard keeps the happy path clean. The two events correspond to the same lifecycle moments that <code>checkForUpdatesAndNotify()</code> notifies on internally — so the user-visible behavior when notifications are enabled is equivalent to the old behavior. All three former call sites of <code>checkForUpdatesAndNotify()</code> — initial check, the 3-hour interval, and the public <code>checkForUpdates()</code> method — are updated to <code>checkForUpdates()</code>.</p>
+    </div>
+
+  </section>
+
+  <!-- 05 -->
+  <section class="section">
+    <div class="section-header">
+      <span class="sec-num">05</span>
+      <h2>Potential Edge Cases &amp; Observations</h2>
+    </div>
+    <div class="observations">
+
+      <div class="obs">
+        <div class="obs-tag">Preference read once at init</div>
+        <p><code>setupEventHandlers()</code> reads <code>showNotifications</code> a single time when <code>init()</code> runs. If the user toggles the setting while the app is running, the change won't take effect until the next restart — the listeners are already registered (or not).</p>
+      </div>
+
+      <div class="obs">
+        <div class="obs-tag">No listener deduplication</div>
+        <p><code>autoUpdater.on()</code> stacks listeners additively. If <code>init()</code> were ever called more than once, listeners would double-register and fire notifications twice. Worth noting if the initialization path isn't strictly guarded.</p>
+      </div>
+
+      <div class="obs">
+        <div class="obs-tag">Public checkForUpdates() behavior</div>
+        <p>The public <code>checkForUpdates()</code> method (callable from a manual "Check for Updates" menu action) now also uses <code>checkForUpdates()</code> instead of <code>checkForUpdatesAndNotify()</code>. Since <code>setupEventHandlers()</code> is only called from <code>init()</code>, manual checks correctly respect the user's notification preference — the listeners (if any) are already in place from startup.</p>
+      </div>
+
+      <div class="obs">
+        <div class="obs-tag">No test coverage</div>
+        <p>The conditional notification path has no test coverage in this diff. A unit test mocking <code>autoUpdater</code> events and asserting <code>createNotification</code> is called/not called based on config would be the natural addition.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
