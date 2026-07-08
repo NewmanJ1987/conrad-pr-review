@@ -111,3 +111,40 @@ conrad-analyze 123 --dry-run --output results
 # saves prompt to ./results/123_prompt_a1b2c3d4/prompt.md
 conrad-analyze 123 --dry-run --commit a1b2c3d --output results
 ```
+
+---
+
+## Backward Reasoning Prompt Builder
+
+`conrad-backward-reason` builds the prompt used to reconstruct why a PR reached its
+final outcome, from its description, initial/final diffs, and chronological review
+comments. It only builds and saves the prompt — it does not call an LLM.
+
+```bash
+conrad-backward-reason 123 --initial-sha abc1234 --last-sha def5678 --pr-state merged-as-is
+```
+
+Output is saved to `<pr_number>_<initial_sha>_<last_sha>/prompt.md`.
+
+Pass `--no-comments` to skip fetching review comments entirely and build the
+prompt from `conrad/prompts/backward-reasoning-no-comment.md` instead, which
+omits the `{chronological_review_comments}` slot. In this mode the output is
+saved as `prompt-no-comment.md` instead of `prompt.md`:
+
+```bash
+conrad-backward-reason 123 --initial-sha abc1234 --last-sha def5678 --pr-state merged-as-is --no-comments
+```
+
+### Template format (`conrad/prompts/backward-reasoning.md`)
+
+The template is a single fenced code block containing the reusable prompt, with
+`{placeholder}` tokens that get filled in with real data. `conrad-backward-reason`
+substitutes these placeholders and writes the fenced block's contents to `prompt.md`.
+
+| Slot | Source | Notes |
+|---|---|---|
+| `{pr_description}` | PR body at creation | Strip templates/boilerplate |
+| `{diff_at_submission}` | `git diff merge-base..first_review_commit` | Your merge-base disambiguation logic applies here |
+| `{chronological_review_comments}` | Review API, ordered by timestamp | Include author role (maintainer vs drive-by) if available |
+| `{diff_at_decision}` | Diff at merge commit or last commit before close | For closed PRs this may equal the initial diff |
+| `{outcome}` / `{outcome_sublabel}` | PR state + close reason | Sub-label is essential; without it, closed-stale PRs poison the distillation |

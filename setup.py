@@ -12,6 +12,7 @@ setup(
     entry_points={
         "console_scripts": [
             "conrad-analyze=conrad.cli:main",
+            "conrad-backward-reason=conrad.backward_reasoning_cli:main",
         ],
     },
 )

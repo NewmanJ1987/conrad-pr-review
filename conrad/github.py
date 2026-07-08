@@ -111,3 +111,110 @@ class GitHubClient:
         commit_diff = self.run_gh(diff_args)
         
         return commit_data, commit_diff
+
+    def get_chronological_comments(self, pr_input: str) -> str:
+        """
+        Fetch all reviews, review comments, and issue comments for the PR,
+        sort them chronologically, and format them as a readable transcript.
+        """
+        owner, name, pr_num = self.resolve_repo(pr_input)
+        
+        events = []
+        
+        # 1. Fetch Pull Request Reviews
+        try:
+            reviews_json = self.run_gh(["api", f"repos/{owner}/{name}/pulls/{pr_num}/reviews"])
+            reviews = json.loads(reviews_json)
+            for r in reviews:
+                body = (r.get("body") or "").strip()
+                state = r.get("state", "COMMENTED")
+                user = r.get("user", {}).get("login", "unknown")
+                assoc = r.get("author_association", "NONE")
+                timestamp = r.get("submitted_at") or r.get("created_at")
+                
+                # Skip review event if it has no body and is just commented
+                if not body and state == "COMMENTED":
+                    continue
+                
+                msg = f"Review State: {state}"
+                if body:
+                    msg += f"\n{body}"
+                
+                events.append({
+                    "timestamp": timestamp,
+                    "user": user,
+                    "association": assoc,
+                    "type": "review",
+                    "content": msg
+                })
+        except Exception:
+            pass
+
+        # 2. Fetch Pull Request Review Comments (inline code comments)
+        try:
+            comments_json = self.run_gh(["api", f"repos/{owner}/{name}/pulls/{pr_num}/comments"])
+            comments = json.loads(comments_json)
+            for c in comments:
+                body = (c.get("body") or "").strip()
+                if not body:
+                    continue
+                user = c.get("user", {}).get("login", "unknown")
+                assoc = c.get("author_association", "NONE")
+                timestamp = c.get("created_at")
+                path = c.get("path", "")
+                line = c.get("line") or c.get("original_line") or c.get("position")
+                
+                msg = f"Inline Comment on {path}:{line}\n{body}"
+                events.append({
+                    "timestamp": timestamp,
+                    "user": user,
+                    "association": assoc,
+                    "type": "inline_comment",
+                    "content": msg
+                })
+        except Exception:
+            pass
+
+        # 3. Fetch Issue Comments (general PR conversation)
+        try:
+            issue_comments_json = self.run_gh(["api", f"repos/{owner}/{name}/issues/{pr_num}/comments"])
+            issue_comments = json.loads(issue_comments_json)
+            for ic in issue_comments:
+                body = (ic.get("body") or "").strip()
+                if not body:
+                    continue
+                user = ic.get("user", {}).get("login", "unknown")
+                assoc = ic.get("author_association", "NONE")
+                timestamp = ic.get("created_at")
+                
+                events.append({
+                    "timestamp": timestamp,
+                    "user": user,
+                    "association": assoc,
+                    "type": "general_comment",
+                    "content": body
+                })
+        except Exception:
+            pass
+
+        if not events:
+            return "No review comments or discussion found."
+
+        # Sort chronologically by timestamp
+        valid_events = [ev for ev in events if ev.get("timestamp")]
+        valid_events.sort(key=lambda x: x["timestamp"])
+
+        formatted_comments = []
+        for ev in valid_events:
+            ts = ev["timestamp"]
+            cleaned_ts = ts.replace("T", " ").replace("Z", "")
+            user = ev["user"]
+            assoc = ev["association"]
+            content = ev["content"]
+            
+            formatted_comments.append(
+                f"[{cleaned_ts}] @{user} ({assoc}):\n{content}"
+            )
+
+        return "\n\n---\n\n".join(formatted_comments)
+
